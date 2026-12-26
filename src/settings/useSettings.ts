@@ -25,6 +25,20 @@ import {
 	DEFAULT_ENABLED_FOLDERS
 } from "../dockExtras";
 import type { WidgetConfig } from "./types";
+import {
+	asHudSide,
+	BRIGHTNESS_POSITION_KEY,
+	DEFAULT_BRIGHTNESS_SIDE,
+	DEFAULT_VOLUME_SIDE,
+	VOLUME_POSITION_KEY,
+	type HudSide
+} from "../hudSide";
+import {
+	COMMAND_CENTER_CONFIG_KEY,
+	parseCommandCenterConfig,
+	serializeCommandCenterConfig,
+	type CommandCenterConfig
+} from "../commandCenter";
 
 function readBool(val: string | null): boolean {
 	return val === "true";
@@ -64,6 +78,9 @@ export function useSettings() {
 	const [calendarMondayFirst, setCalendarMondayFirst] = useState(false);
 	const [calendarEnabled, setCalendarEnabled] = useState(true);
 	const [controlsPanelEnabled, setControlsPanelEnabled] = useState(true);
+	const [commandCenterConfig, setCommandCenterConfig] = useState<CommandCenterConfig>(() =>
+		parseCommandCenterConfig(localStorage.getItem(COMMAND_CENTER_CONFIG_KEY))
+	);
 	const [devicesPanelEnabled, setDevicesPanelEnabled] = useState(false);
 	const [systemPanelEnabled, setSystemPanelEnabled] = useState(false);
 	const [timerSoundEnabled, setTimerSoundEnabled] = useState(
@@ -91,6 +108,12 @@ export function useSettings() {
 	);
 	const [brightnessEdgeEnabled, setBrightnessEdgeEnabled] = useState(
 		() => localStorage.getItem("bloom-brightness-edge-enabled") !== "false"
+	);
+	const [volumeOverlayPosition, setVolumeOverlayPosition] = useState<HudSide>(() =>
+		asHudSide(localStorage.getItem(VOLUME_POSITION_KEY), DEFAULT_VOLUME_SIDE)
+	);
+	const [brightnessOverlayPosition, setBrightnessOverlayPosition] = useState<HudSide>(() =>
+		asHudSide(localStorage.getItem(BRIGHTNESS_POSITION_KEY), DEFAULT_BRIGHTNESS_SIDE)
 	);
 	const [mediaAmbienceEnabled, setMediaAmbienceEnabled] = useState(true);
 	const [mediaCompactGlowEnabled, setMediaCompactGlowEnabled] = useState(true);
@@ -243,6 +266,7 @@ export function useSettings() {
 			apply(getVal("bloom-calendar-enabled"), setCalendarEnabled, readBool);
 			apply(getVal("bloom-calendar-monday-first"), setCalendarMondayFirst, readBool);
 			apply(getVal("bloom-notch-command-center-enabled"), setControlsPanelEnabled, readBool);
+			apply(getVal(COMMAND_CENTER_CONFIG_KEY), setCommandCenterConfig, parseCommandCenterConfig);
 			apply(getVal("bloom-notch-devices-enabled"), setDevicesPanelEnabled, readBool);
 			apply(getVal("bloom-notch-system-enabled"), setSystemPanelEnabled, readBool);
 			apply(getVal("bloom-timer-sound-enabled"), setTimerSoundEnabled, readBool);
@@ -266,6 +290,12 @@ export function useSettings() {
 			apply(getVal("bloom-auto-update"), setAutoUpdate, readBool);
 			apply(getVal("bloom-volume-edge-enabled"), setVolumeEdgeEnabled, readBool);
 			apply(getVal("bloom-brightness-edge-enabled"), setBrightnessEdgeEnabled, readBool);
+			apply(getVal(VOLUME_POSITION_KEY), setVolumeOverlayPosition, (v) =>
+				asHudSide(v, DEFAULT_VOLUME_SIDE)
+			);
+			apply(getVal(BRIGHTNESS_POSITION_KEY), setBrightnessOverlayPosition, (v) =>
+				asHudSide(v, DEFAULT_BRIGHTNESS_SIDE)
+			);
 			apply(getVal("bloom-dock-enabled"), setDockEnabled, readBool);
 			apply(getVal("bloom-dock-preview-enabled"), setDockPreviewEnabled, readBool);
 			setDockShowBackgroundApps(getVal("bloom-dock-show-background-apps") !== "false");
@@ -440,6 +470,10 @@ export function useSettings() {
 		"bloom-calendar-enabled": setCalendarEnabled,
 		"bloom-calendar-monday-first": setCalendarMondayFirst,
 		"bloom-notch-command-center-enabled": setControlsPanelEnabled,
+		[COMMAND_CENTER_CONFIG_KEY]: {
+			set: (v) => setCommandCenterConfig(parseCommandCenterConfig(v)),
+			defaultValue: ""
+		},
 		"bloom-notch-devices-enabled": setDevicesPanelEnabled,
 		"bloom-notch-system-enabled": setSystemPanelEnabled,
 		"bloom-timer-sound-enabled": setTimerSoundEnabled,
@@ -462,6 +496,14 @@ export function useSettings() {
 		"bloom-volume-edge-enabled": setVolumeEdgeEnabled,
 		"bloom-brightness-overlay-enabled": setBrightnessOverlayEnabled,
 		"bloom-brightness-edge-enabled": setBrightnessEdgeEnabled,
+		[VOLUME_POSITION_KEY]: {
+			set: (v) => setVolumeOverlayPosition(asHudSide(v, DEFAULT_VOLUME_SIDE)),
+			defaultValue: DEFAULT_VOLUME_SIDE
+		},
+		[BRIGHTNESS_POSITION_KEY]: {
+			set: (v) => setBrightnessOverlayPosition(asHudSide(v, DEFAULT_BRIGHTNESS_SIDE)),
+			defaultValue: DEFAULT_BRIGHTNESS_SIDE
+		},
 		"bloom-theme-mode": setThemeMode,
 		"bloom-theme-color": setThemeColor,
 		"bloom-theme-opacity": setThemeOpacity,
@@ -633,6 +675,11 @@ export function useSettings() {
 		saveSetting("bloom-notch-command-center-enabled", String(next));
 	};
 
+	const handleCommandCenterConfigChange = (config: CommandCenterConfig) => {
+		setCommandCenterConfig(config);
+		saveSetting(COMMAND_CENTER_CONFIG_KEY, serializeCommandCenterConfig(config));
+	};
+
 	const toggleDevicesPanel = () => {
 		const next = !devicesPanelEnabled;
 		if (!next && enabledPanelCount <= 1) return;
@@ -709,6 +756,16 @@ export function useSettings() {
 		const next = !brightnessEdgeEnabled;
 		setBrightnessEdgeEnabled(next);
 		saveSetting("bloom-brightness-edge-enabled", String(next));
+	};
+
+	const handleVolumeOverlayPositionChange = (position: HudSide) => {
+		setVolumeOverlayPosition(position);
+		saveSetting(VOLUME_POSITION_KEY, position);
+	};
+
+	const handleBrightnessOverlayPositionChange = (position: HudSide) => {
+		setBrightnessOverlayPosition(position);
+		saveSetting(BRIGHTNESS_POSITION_KEY, position);
 	};
 
 	const toggleAmbience = () => {
@@ -1113,6 +1170,8 @@ export function useSettings() {
 		toggleCalendar,
 		controlsPanelEnabled,
 		toggleControlsPanel,
+		commandCenterConfig,
+		handleCommandCenterConfigChange,
 		devicesPanelEnabled,
 		toggleDevicesPanel,
 		systemPanelEnabled,
@@ -1202,6 +1261,10 @@ export function useSettings() {
 		toggleBrightnessOverlay,
 		brightnessEdgeEnabled,
 		toggleBrightnessEdge,
+		volumeOverlayPosition,
+		handleVolumeOverlayPositionChange,
+		brightnessOverlayPosition,
+		handleBrightnessOverlayPositionChange,
 
 		// Updates
 		updateStatus,

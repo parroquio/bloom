@@ -81,6 +81,7 @@ Edit `settings.json` with any text editor while Bloom is running. Changes are ap
 | `bloom-calendar-enabled`    | `"true"` / `"false"`              | `"true"` | Enable calendar/timer mode in the notch.                                                                 |
 | `bloom-calendar-monday-first` | `"true"` / `"false"` | `"false"` | Start calendar weeks on Monday; Sunday remains the default. Grid padding and notch height follow this setting. |
 | `bloom-notch-command-center-enabled` | `"true"` / `"false"` | `"true"` | Show the Command Center panel in the notch. |
+| `bloom-command-center-layout` | JSON string | `{"tiles":["wifi","dock-mode","bluetooth","notch-mode"],"buttons":["do-not-disturb","energy-saver","system-tray","notification-center","bloom-settings","restart-bloom"],"sliders":["volume","brightness"]}` | Command Center layout: which tiles, buttons and sliders appear, in order. Available tile ids: `wifi`, `bluetooth`, `sound`, `power`, `dock-mode`, `notch-mode` (up to 6; always the same two-column tile size). Button ids: `do-not-disturb`, `energy-saver`, `system-tray`, `notification-center`, `bloom-settings`, `restart-bloom`, `night-light`, `dark-mode`, `mic-mute`, `keep-awake`, `lock-pc` (up to 6). Slider ids: `volume`, `brightness` (up to 2). An empty array hides that section. |
 | `bloom-notch-devices-enabled` | `"true"` / `"false"` | `"false"` | Show the Connected devices panel in the notch. Settings keeps at least one of the panels (calendar, Command Center, System, Connected devices) on; if all are off, the notch shows Command Center. |
 | `bloom-notch-system-enabled` | `"true"` / `"false"` | `"false"` | Show the System panel (live CPU, memory, storage, network, and GPU). CPU, memory, storage and network status widgets open it. |
 | `bloom-music-mode-enabled`  | `"true"` / `"false"`              | `"true"` | Enable interactive music media widget.                                                                   |
@@ -109,12 +110,16 @@ Edit `settings.json` with any text editor while Bloom is running. Changes are ap
 
 ### Overlays
 
-| Key                                | Type                 | Default  | Description                                                              |
-| ---------------------------------- | -------------------- | -------- | ------------------------------------------------------------------------ |
-| `bloom-volume-overlay-enabled`     | `"true"` / `"false"` | `"true"` | Show Bloom volume HUD when volume changes (replaces native Windows OSD). |
-| `bloom-volume-edge-enabled`        | `"true"` / `"false"` | `"true"` | Trigger volume HUD by hovering the left screen edge.                     |
-| `bloom-brightness-overlay-enabled` | `"true"` / `"false"` | `"true"` | Show Bloom brightness HUD when brightness changes.                       |
-| `bloom-brightness-edge-enabled`    | `"true"` / `"false"` | `"true"` | Trigger brightness HUD by hovering the right screen edge.                |
+| Key                                 | Type                 | Default   | Description                                                                       |
+| ----------------------------------- | -------------------- | --------- | --------------------------------------------------------------------------------- |
+| `bloom-volume-overlay-enabled`      | `"true"` / `"false"` | `"true"`  | Show Bloom volume HUD when volume changes (replaces native Windows OSD).          |
+| `bloom-volume-overlay-position`     | `"left"` / `"right"` | `"left"`  | Screen edge the vertical volume HUD sits on. Any other value means `"left"`.      |
+| `bloom-volume-edge-enabled`         | `"true"` / `"false"` | `"true"`  | Trigger volume HUD by hovering the screen edge it sits on.                        |
+| `bloom-brightness-overlay-enabled`  | `"true"` / `"false"` | `"true"`  | Show Bloom brightness HUD when brightness changes.                                |
+| `bloom-brightness-overlay-position` | `"left"` / `"right"` | `"right"` | Screen edge the vertical brightness HUD sits on. Any other value means `"right"`. |
+| `bloom-brightness-edge-enabled`     | `"true"` / `"false"` | `"true"`  | Trigger brightness HUD by hovering the screen edge it sits on.                    |
+
+Both HUDs stay vertical; the position only chooses the screen edge, and both can share one. Change them with **Overlays → Position**; they apply immediately. A HUD can be opened from its edge only while both its overlay and its edge hover are on, and an opened HUD stays while the pointer is on its card. When both HUDs sit on the same edge, they stack as a centred pair, volume above brightness, and hovering that edge opens every HUD that can be opened from it. If the pair doesn't fit the screen's height at the current scale, both stay centred and only one shows at a time: hovering the edge opens the volume HUD, or the brightness HUD while the volume HUD can't be opened from it, and either HUD's keys replace the other. The other edge then opens neither. Edge hover only counts at the edges of the primary monitor, not on a neighbouring monitor.
 
 ### Appearance
 

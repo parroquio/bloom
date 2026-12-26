@@ -185,6 +185,18 @@ body {
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
+.preview-placeholder {
+	width: 220px;
+	height: 130px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	color: rgba(255, 255, 255, 0.5);
+	background: rgba(0, 0, 0, 0.5);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
 .preview-label {
 	color: rgba(255, 255, 255, 0.9);
 	font-size: 12px;
@@ -866,4 +878,39 @@ body {
 .window-dots .active-indicator.background-indicator {
 	background: #888;
 	box-shadow: none;
+}
+
+/* Drag and drop from other apps (dockDrop.ts): the icon a dragged file would
+   open with, and where a dragged app would be pinned. */
+.dock-icon-wrapper.dock-drop-target .dock-icon {
+	filter: brightness(1.2);
+}
+
+.dock-icon-wrapper.dock-drop-target::after {
+	content: "";
+	position: absolute;
+	inset: -3px;
+	border-radius: 12px;
+	box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+	pointer-events: none;
+}
+
+.dock-icon-wrapper.dock-insert-before::before,
+.dock-icon-wrapper.dock-insert-after::after {
+	content: "";
+	position: absolute;
+	top: 18%;
+	bottom: 18%;
+	width: 3px;
+	border-radius: 2px;
+	background: rgba(255, 255, 255, 0.85);
+	pointer-events: none;
+}
+
+.dock-icon-wrapper.dock-insert-before::before {
+	left: -5px;
+}
+
+.dock-icon-wrapper.dock-insert-after::after {
+	right: -5px;
 }
